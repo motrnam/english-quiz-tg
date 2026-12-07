@@ -1,5 +1,5 @@
 {
-  "name": "telegram-to-bale-file-transfer-bot",
+  "name": "english-quiz",
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
@@ -8,7 +8,7 @@
     "tail": "wrangler tail"
   },
 
-  "author": "Abolfazl Khalili",
+  "author": "Morteza Naghavi",
   "license": "MIT",
   "devDependencies": {
     "wrangler": "^4.0.0"

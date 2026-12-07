@@ -13,10 +13,9 @@ This is a Cloudflare Worker script that acts as a bridge to forward files from a
 ## Prerequisites
 1. **Cloudflare Account**: [Sign up here](https://dash.cloudflare.com/sign-up).
 2. **Telegram Bot Token**: Get it from [@BotFather](https://t.me/BotFather).
-3. **Bale Bot Token**: Get it from [@BotFather](https://ble.ir/botfather) in the Bale messenger.
-4. **User IDs**: 
+3. **User IDs**: 
    - Get the Telegram User ID (e.g., using [@userinfobot](https://t.me/userinfobot))
-   - Get the Bale User ID (e.g., using [@userinfo_idbot](https://ble.ir/userinfo_idbot))
+4. **openrouter API Key**
 
 ---
 
@@ -27,14 +26,17 @@ Before deploying, you must configure your bot credentials and authorized users i
 Open `index.js` and edit the following variables at the top of the file:
 
 ```javascript
-const BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN"; // Replace with your Telegram bot token
-const BALE_BOT_TOKEN = "YOUR_BALE_BOT_TOKEN"; // Replace with your Bale bot token
-const BOT_WEBHOOK = "/endpoint"; // You can change this or leave it as is
 
 // User Mapping: Telegram Sender → Bale Recipient
 const USER_MAPPING = {
   "tg_user_id": "bale_user_id", // e.g., "123456789": "987654321"
 };
+```
+
+also you have to add telegram bot API key and openrouter api key
+
+```
+npx wrangler secret put OPENROUTER_API_KEY
 ```
 
 ---
@@ -98,6 +100,9 @@ After deploying the worker via either method, Telegram does not yet know to send
 
 3. The page should return a JSON response similar to `{"ok":true,"result":true,"description":"Webhook was set"}`.
 
+---
+you can use this [script](https://gist.github.com/motrnam/6502837f84e6615928d6d59631cb2f1f) to turn your words into into list
+---
 ## Usage
 1. Open your Telegram bot.
 2. Send `/start` to verify the bot is responding.

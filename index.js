@@ -1,22 +1,42 @@
 // ==================== Configuration ====================
 
-const BOT_TOKEN = "TELEGRAM_BOT_TOKEN_HERE"; // Replace with your Telegram bot token
-const BALE_BOT_TOKEN = "BALE_BOT_TOKEN_HERE"; // Replace with your Bale bot token
-const BOT_WEBHOOK = "/endpoint";
+let BOT_TOKEN = "TELEGRAM_BOT_TOKEN_HERE"; // Replace with your Telegram bot token
+let BOT_WEBHOOK = "/endpoint";
+
+let OPENROUTER_API_KEY = "OPENROUTER_API_KEY_HERE"; // Replace with your OpenRouter key
+let OPENROUTER_MODEL = "~deepseek/deepseek-flash-latest"; // Any OpenRouter model
 
 // User Mapping: Telegram Sender → Bale Recipient
 // example: { "123456789": "987654321" } means Telegram user with ID 123456789 will have their files sent to Bale user with ID 987654321
-const USER_MAPPING = {
-  "tg_user_id": "bale_user_id",
-};
 
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
+let tg_users = ["994385995"]
+
+let words = ["sprint", "defect", "improvise", "encompass", "starve", "vivid", "inhibit", "stab", "tolerate", "bishop", "allegation", "rip", "tear", "concise", "sanitation", "blunt", "prevail", "vogue", "invitation", "infer", "nail", "ambush", "bribery", "tow", "creep", "spontaneous", "plea", "sane", "assess", "sift", "rage", "bail", "crude", "spooky", "mortgage", "mud", "vomit", "dizzy", "squash", "expel", "afflict", "infiltrate", "elude", "riot", "infant", "scoff", "crop", "grasp", "futility", "torment", "foster", "meddle", "delusion", "slap", "wreck", "spit", "dire", "corrosion", "compelling", "savage", "tyranny", "salute", "constitute", "sigh", "alleviate", "repel", "nifty", "staggering", "flatter", "ingenuity", "pundit", "elite", "delve", "sewage", "endeavor", "sanitary", "disparate", "institution", "indigenous", "coerce", "bow", "subdue", "tribute", "spine", "apprehend", "slump", "preach", "slip", "adamant", "stagger", "roar", "notorious", "wage", "shade", "confiscate", "cripple", "clog", "cramp", "sore", "wicked", "cult", "tease", "intrude", "vile", "mow", "bark", "strip", "ditch", "waist", "forge", "corpse", "integrity", "meadow", "cherish", "embark", "avenge", "wrinkle", "traitor", "intricate", "impoverish", "vicinity", "sovereign", "ratify", "fierce", "punch", "ruthless", "defer", "overt", "repulsive", "intercept", "sow", "stew", "burden", "undermine", "stiff", "sanctuary", "repeal", "sacred", "decay", "conceive", "veritable", "rhetoric", "vintage", "pagan", "essence", "peculiar", "condolence", "metaphor", "depart", "depute", "indulge", "stumble", "interject", "grief", "gullible", "asinine", "badger", "postulate", "vulgar", "proximity", "fixate", "conscience", "shatter", "candid", "illusion", "rehab", "slum", "reticent", "hedge", "prolong", "vacate", "intrigue", "hazy", "merit", "filthy", "rinse", "subvert", "sword", "lease", "sulk", "mourn", "demise", "stagnant", "epic", "flock", "concede", "mock", "ailment", "deem", "swing", "consensus", "aloof", "waive", "eminent", "relish", "soggy", "pry", "crave", "soothe", "heinous", "assuage", "staple", "stuff", "turmoil", "gossip", "reign", "sturdy", "thug", "ominous", "penchant", "sack", "cling", "drain", "atrocious", "whisk", "revelation", "devious", "parade", "assail", "drift", "tailor", "chalk", "glare", "competent", "wrestle", "impede", "curse", "consolation", "relinquish", "stink", "sway", "valve", "sludge", "impeccable", "pitch", "odious", "dime", "perk", "stray", "amnesia", "palm", "corpulent", "snob", "sniff", "cavalry", "harness", "aggravate", "bristle", "enchant", "plague", "sew", "bounce", "stitch", "flaw", "fleet", "annihilate", "proclaim", "irrigation", "trophy", "badge", "mold", "clamp", "sweat", "leash", "counselling", "damp", "blush", "snore", "chimney", "toil", "sting", "flirt", "lure", "wrist", "intriguing", "seduce", "siren", "bloom", "stagnate", "imperative", "timber", "vein", "premise", "implore", "salvation", "strife", "braid", "freckle", "gargle", "implode", "undertake", "contend", "flout", "contingency", "analogous", "ledger", "stretch", "discretion", "rupture", "resonate", "quarry", "viper", "infatuate", "scorch", "alibi", "sediment", "agitate", "sentiment", "guise", "euphoria", "divulge", "reside", "inadvertently", "grapple", "flinch", "majestic", "modest", "inoculate", "unravel", "umpire", "inclined", "quarrel", "ample", "denounce", "deteriorate", "ubiquitous", "cane", "cocktail", "tumult", "lurk", "despair", "wasp", "vigor", "utter", "infatuation", "clench", "stale", "wobble", "ponder", "hassle", "weld", "cattle", "vagrant", "stem", "maneuver", "fragrant", "antipathy", "profound", "toss", "grim", "endear", "pathetic", "stifle", "incessant", "succumb", "falter", "fallacious", "tenuous", "abrupt", "tint", "spectacle", "protagonist", "timid", "articulate", "saw", "pale", "wander", "affirm", "requisite", "rake", "reptile", "cradle", "hail", "hill", "hoard", "flourish", "underpin", "hasty", "widow", "flash", "undergo", "hoax", "elbow", "aberration", "cruise", "coincide", "feather", "conserve", "harbor", "endure", "bond", "passion", "utilize", "prevalent", "absurd", "intrinsic", "abide", "choke", "smack", "jaw", "wail", "resort", "draft", "swell", "pioneer", "stimulus", "stun", "decoy", "nasty", "agony", "abrogate", "keen", "gist", "acquaintance", "freak", "glamour", "chew", "splendid", "mince", "steer", "ghost", "awkward", "priest", "tangible", "congestion", "frost", "avert", "resentment", "vigilant", "eligible", "exquisite", "shred", "perpetuate", "furtive", "conjecture", "adhere", "commence", "culprit", "debris", "rash", "convey", "abate", "rally", "envoy", "loathe", "cater", "flay", "impalement", "adore", "dicey", "prospect", "urge", "swear", "pistol", "voyage", "exploit", "recast", "elapse", "vent", "fold", "retain", "assault", "bulky", "contract", "confer", "stain", "courtship", "perception", "incentive", "proliferate", "leverage", "feasible", "prevalence", "immune", "viable", "severely", "shun", "diminish", "exhibit", "slack", "wizard", "embrace", "acquire", "barrier", "covert", "indictment", "seal", "respite", "pension", "artillery", "unleash", "probe", "loom", "spark", "strive", "cope", "vanish", "decisive", "deter", "ignite", "deceive", "predecessor", "sleeve", "extort", "aspire", "mitigate", "relent", "plunge", "straight", "gamble", "unprecedented", "ammunition", "eradicate", "reckless", "innovation", "baffle", "ambiguous", "obsess", "elaborate", "virgin", "breed", "advocate", "wipe", "dignity", "detention", "whisper", "screw", "indecisive", "acquaint", "confine", "arrogant", "abduct", "sophisticated", "recoil", "blast", "compensate", "fraud", "erupt", "redeem", "penetrate", "intimacy", "inflict", "comply", "blatant", "perpetrate", "spectator", "abolish", "dynasty", "stir", "inmate", "misdemeanor", "felony", "acre", "delegate", "dreadful", "barrel", "shove", "apprentice", "endorse", "evict", "vilify", "elusive", "detonate", "defy", "sheer", "coup", "stipulate", "captivate", "slam", "insult", "detain", "exile", "monument", "bald", "dispose", "hilarious", "perish", "evade", "sustain", "betray", "suffocate", "prosperity", "vigorous", "demolish", "consolidate", "knit", "squeamish", "lunatic", "scrub", "expedition", "consent", "venture", "rural", "content", "inception", "emancipate", "maim", "dilute", "fabulous", "marvelous", "elegant", "grind", "dissipate", "swallow", "scatter", "harassment", "naked", "sweeping", "omnipotent", "elicit", "grip"]
+
+// In-memory quiz sessions (key: quizId, value: quiz state)
+// Note: Workers isolates are ephemeral — sessions reset on cold start. Fine for a simple game;
+// for persistence use KV (see note at bottom).
+let quizSessions = new Map();
+
 
 // ==================== Event Listener ====================
 
-addEventListener('fetch', event => {
-  event.respondWith(handleRequest(event.request));
-});
+export default {
+  async fetch(request, env, ctx) {
+    // Read env at first, before anything else runs
+    BOT_TOKEN = env.BOT_TOKEN;
+    OPENROUTER_API_KEY = env.OPENROUTER_API_KEY;
+    if (env.OPENROUTER_MODEL) OPENROUTER_MODEL = env.OPENROUTER_MODEL;
+
+    // Fail fast if required secrets are missing
+    if (!BOT_TOKEN || !OPENROUTER_API_KEY) {
+      return new Response('Server misconfigured: missing secrets', { status: 500 });
+    }
+
+    return handleRequest(request);
+  }
+};
 
 async function handleRequest(request) {
   const url = new URL(request.url);
@@ -39,6 +59,10 @@ async function handleWebhook(request) {
 
   if (update.message) {
     await processMessage(update.message);
+  }
+
+  if (update.callback_query) {
+    await processCallbackQuery(update.callback_query);
   }
 
   return new Response('OK');
@@ -65,217 +89,287 @@ async function registerWebhook(request) {
 
 async function processMessage(message) {
   const userId = message.chat.id;
-  const recipientId = USER_MAPPING[userId];
 
-  // Check if user is in mapping
-  if (!recipientId) {
+  if (!isAuthorized(userId)) {
     await sendMessage(userId, message.message_id, '❌ You are not authorized to use this bot.');
     return;
   }
 
-  // Handle /start command
-  if (message.text && message.text === '/start') {
-    const welcomeText = '👋 Welcome!\n\nSend a file to forward to the recipient.\n\n📁 Max file size: 20 MB';
-    await sendMessage(userId, message.message_id, welcomeText);
+  const text = (message.text || '').trim();
+
+  if (text === '/new_quiz' || text === 'new_quiz' || text === '/quiz' || text === '/start') {
+    await startNewQuiz(userId, message.message_id);
     return;
   }
 
-  // Handle file upload
-  if (message.document) {
-    await handleFileTransfer(userId, recipientId, message.document);
-    return;
-  }
-
-  if (message.photo) {
-    await handlePhotoTransfer(userId, recipientId, message.photo);
-    return;
-  }
-
-  if (message.video) {
-    await handleVideoTransfer(userId, recipientId, message.video);
-    return;
-  }
-
-  if (message.audio) {
-    await handleAudioTransfer(userId, recipientId, message.audio);
-    return;
-  }
-
-  await sendMessage(userId, message.message_id, '❌ Please send a file.');
+  await sendMessage(userId, message.message_id, 'Send /new_quiz to start a quiz.');
 }
 
-// ==================== File Transfer Handlers ====================
+function isAuthorized(userId) {
+  // Fixed the original bug: .find() needs a predicate. Using .includes() on ID array.
+  // If tg_users is empty, we treat everyone as unauthorized (fill it from KV/DB in prod).
+  return tg_users.includes(userId) || tg_users.includes(String(userId));
+}
 
-async function handleFileTransfer(senderId, recipientId, document) {
-  if (document.file_size > MAX_FILE_SIZE) {
-    await sendMessage(senderId, null, `❌ Error: File size (${formatSize(document.file_size)}) exceeds max limit (20 MB).`);
+
+// ==================== Quiz Logic ====================
+
+async function startNewQuiz(chatId, replyId) {
+  if (!words || words.length === 0) {
+    await sendMessage(chatId, replyId, '⚠️ No words configured. Add words to the `words` array.');
     return;
   }
 
+  const word = words[Math.floor(Math.random() * words.length)];
+
+  let quiz;
   try {
-    await sendMessage(senderId, null, '⏳ Processing...');
-
-    const file = await getFile(document.file_id);
-    const fileBuffer = await downloadFile(file.file_path);
-
-    const formData = new FormData();
-    formData.append('chat_id', recipientId);
-    formData.append('document', new Blob([fileBuffer]), document.file_name || 'file');
-
-    const response = await fetch(`https://tapi.bale.ai/bot${BALE_BOT_TOKEN}/sendDocument`, {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (result.ok) {
-      await sendMessage(senderId, null, '✅ File sent successfully.');
-    } else {
-      await sendMessage(senderId, null, `❌ Error: ${result.description}`);
-    }
-  } catch (error) {
-    console.error('Error transferring file:', error);
-    await sendMessage(senderId, null, '❌ Error while transferring file.');
-  }
-}
-
-async function handlePhotoTransfer(senderId, recipientId, photos) {
-  try {
-    await sendMessage(senderId, null, '⏳ Processing...');
-
-    const largestPhoto = photos[photos.length - 1];
-    const file = await getFile(largestPhoto.file_id);
-    const fileBuffer = await downloadFile(file.file_path);
-
-    const formData = new FormData();
-    formData.append('chat_id', recipientId);
-    formData.append('photo', new Blob([fileBuffer]), 'photo.jpg');
-
-    const response = await fetch(`https://tapi.bale.ai/bot${BALE_BOT_TOKEN}/sendPhoto`, {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (result.ok) {
-      await sendMessage(senderId, null, '✅ Photo sent successfully.');
-    } else {
-      await sendMessage(senderId, null, `❌ Error: ${result.description}`);
-    }
-  } catch (error) {
-    console.error('Error transferring photo:', error);
-    await sendMessage(senderId, null, '❌ Error while transferring photo.');
-  }
-}
-
-async function handleVideoTransfer(senderId, recipientId, video) {
-  if (video.file_size > MAX_FILE_SIZE) {
-    await sendMessage(senderId, null, `❌ Error: Video size (${formatSize(video.file_size)}) exceeds max limit.`);
+    quiz = await generateQuiz(word);
+  } catch (err) {
+    console.error('Quiz generation failed:', err);
+    await sendMessage(chatId, replyId, '⚠️ Could not generate a quiz. Try again.');
     return;
   }
 
-  try {
-    await sendMessage(senderId, null, '⏳ Processing...');
-
-    const file = await getFile(video.file_id);
-    const fileBuffer = await downloadFile(file.file_path);
-
-    const formData = new FormData();
-    formData.append('chat_id', recipientId);
-    formData.append('video', new Blob([fileBuffer]), 'video.mp4');
-    formData.append('supports_streaming', 'true');
-
-    const response = await fetch(`https://tapi.bale.ai/bot${BALE_BOT_TOKEN}/sendVideo`, {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (result.ok) {
-      await sendMessage(senderId, null, '✅ Video sent successfully.');
-    } else {
-      await sendMessage(senderId, null, `❌ Error: ${result.description}`);
-    }
-  } catch (error) {
-    console.error('Error transferring video:', error);
-    await sendMessage(senderId, null, '❌ Error while transferring video.');
-  }
-}
-
-async function handleAudioTransfer(senderId, recipientId, audio) {
-  if (audio.file_size > MAX_FILE_SIZE) {
-    await sendMessage(senderId, null, `❌ Error: Audio file size exceeds max limit.`);
+  // Basic validation of model output
+  if (
+    !quiz ||
+    typeof quiz.question !== 'string' ||
+    !Array.isArray(quiz.options) ||
+    quiz.options.length !== 4 ||
+    typeof quiz.correctIndex !== 'number' ||
+    quiz.correctIndex < 0 ||
+    quiz.correctIndex > 3
+  ) {
+    await sendMessage(chatId, replyId, '⚠️ Quiz generator returned invalid data. Try again.');
     return;
   }
 
-  try {
-    await sendMessage(senderId, null, '⏳ Processing...');
+  const quizId = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
-    const file = await getFile(audio.file_id);
-    const fileBuffer = await downloadFile(file.file_path);
+  quizSessions.set(quizId, {
+    chatId,
+    word,
+    options: quiz.options,
+    correctIndex: quiz.correctIndex,
+    answered: false,
+    createdAt: Date.now()
+  });
 
-    const formData = new FormData();
-    formData.append('chat_id', recipientId);
-    formData.append('audio', new Blob([fileBuffer]), audio.file_name || 'audio.mp3');
+  const text =
+    `🧩 *New Quiz*\n\n` +
+    `${(quiz.question)}\n\n` +
+    `Pick the correct word:`;
 
-    const response = await fetch(`https://tapi.bale.ai/bot${BALE_BOT_TOKEN}/sendAudio`, {
-      method: 'POST',
-      body: formData
-    });
-
-    const result = await response.json();
-
-    if (result.ok) {
-      await sendMessage(senderId, null, '✅ Audio sent successfully.');
-    } else {
-      await sendMessage(senderId, null, `❌ Error: ${result.description}`);
-    }
-  } catch (error) {
-    console.error('Error transferring audio:', error);
-    await sendMessage(senderId, null, '❌ Error while transferring audio.');
-  }
+  await sendMessage(chatId, replyId, text, buildKeyboard(quiz.options, quizId));
 }
+
+async function processCallbackQuery(callbackQuery) {
+  const data = callbackQuery.data || '';
+  const fromId = callbackQuery.from.id;
+
+  if (!isAuthorized(fromId)) {
+    await answerCallbackQuery(callbackQuery.id, 'Not authorized');
+    return;
+  }
+
+  // "New Quiz" button from the result screen
+  if (data === 'newquiz') {
+    await answerCallbackQuery(callbackQuery.id, 'New quiz!');
+    await startNewQuiz(callbackQuery.message.chat.id, null);
+    return;
+  }
+
+  if (data === 'noop') {
+    await answerCallbackQuery(callbackQuery.id, '');
+    return;
+  }
+
+  if (!data.startsWith('quiz:')) {
+    await answerCallbackQuery(callbackQuery.id, 'Unknown action');
+    return;
+  }
+
+  const [, quizId, idxStr] = data.split(':');
+  const session = quizSessions.get(quizId);
+
+  if (!session) {
+    await answerCallbackQuery(callbackQuery.id, 'Quiz expired');
+    return;
+  }
+
+  if (session.answered) {
+    await answerCallbackQuery(callbackQuery.id, 'Already answered');
+    return;
+  }
+
+  const chosen = parseInt(idxStr, 10);
+  const isCorrect = chosen === session.correctIndex;
+  session.answered = true;
+
+  const correctWord = session.options[session.correctIndex];
+
+  // Rebuild keyboard, marking correct/incorrect with emoji
+  const labels = session.options.map((opt, i) => {
+    if (i === session.correctIndex) return `✅ ${opt}`;
+    if (i === chosen) return `❌ ${opt}`;
+    return opt;
+  });
+
+  const newKeyboard = [
+    [
+      { text: labels[0], callback_data: 'noop' },
+      { text: labels[1], callback_data: 'noop' }
+    ],
+    [
+      { text: labels[2], callback_data: 'noop' },
+      { text: labels[3], callback_data: 'noop' }
+    ],
+    [{ text: '🔁 New Quiz', callback_data: 'newquiz' }]
+  ];
+
+  await answerCallbackQuery(
+    callbackQuery.id,
+    isCorrect ? '✅ Correct!' : `❌ Wrong — answer was "${correctWord}"`
+  );
+
+  const resultText =
+    `${isCorrect ? '✅ *Correct!*' : '❌ *Wrong!*'}\n\n` +
+    `The answer was: *${escapeMarkdown(correctWord)}*`;
+
+  await editMessageText(
+    session.chatId,
+    callbackQuery.message.message_id,
+    resultText,
+    newKeyboard
+  );
+}
+
+function buildKeyboard(options, quizId) {
+  // 2x2 grid of inline ("glass") buttons
+  return [
+    [
+      { text: options[0], callback_data: `quiz:${quizId}:0` },
+      { text: options[1], callback_data: `quiz:${quizId}:1` }
+    ],
+    [
+      { text: options[2], callback_data: `quiz:${quizId}:2` },
+      { text: options[3], callback_data: `quiz:${quizId}:3` }
+    ]
+  ];
+}
+
+
+// ==================== OpenRouter Quiz Generator ====================
+
+async function generateQuiz(word) {
+  const prompt = `Create a single multiple-choice vocabulary question for the word "${word}".
+
+Return ONLY valid JSON in this exact format (no markdown, no explanation, no code fences):
+{
+  "question": "A natural English sentence with ____ where the word goes.",
+  "options": ["option1", "option2", "option3", "option4"],
+  "correctIndex": 0
+}
+
+Rules:
+- The question must be a natural English sentence with the target word replaced by "____".
+- Exactly 4 options, one is the correct word "${word}".
+- The other 3 options must be plausible but incorrect English words.
+- The correct answer must NOT always be index 0 (shuffle the options).
+- correctIndex is the 0-based index of the correct option in the options array.`;
+
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${OPENROUTER_API_KEY}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': 'https://your-worker.example.com',
+      'X-Title': 'Telegram Quiz Bot'
+    },
+    body: JSON.stringify({
+      model: OPENROUTER_MODEL,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.8
+    })
+  });
+
+  if (!res.ok) {
+    throw new Error(`OpenRouter error ${res.status}: ${await res.text()}`);
+  }
+
+  const data = await res.json();
+  const raw = data.choices?.[0]?.message?.content?.trim() || '';
+  if (!raw) throw new Error('Empty response from OpenRouter');
+
+  // Strip possible code fences
+  const cleaned = raw.replace(/```json|```/g, '').trim();
+  return JSON.parse(cleaned);
+}
+
 
 // ==================== Telegram API Methods ====================
 
-async function sendMessage(chatId, replyId, text) {
+async function sendMessage(chatId, replyId, text, keyboard = null) {
   const params = {
     chat_id: chatId,
     text: text,
-    parse_mode: 'Markdown'
   };
 
   if (replyId) {
     params.reply_to_message_id = replyId;
   }
 
-  await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+  if (keyboard) {
+    params.reply_markup = { inline_keyboard: keyboard };
+  }
+
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(params)
   });
+
+  if (!res.ok) {
+    console.error('sendMessage failed:', await res.text());
+  }
 }
 
-async function getFile(fileId) {
-  const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getFile?file_id=${fileId}`);
-  const data = await response.json();
-  return data.result;
+async function editMessageText(chatId, messageId, text, keyboard = null) {
+  const params = {
+    chat_id: chatId,
+    message_id: messageId,
+    text: text,
+    parse_mode: 'Markdown'
+  };
+
+  if (keyboard) {
+    params.reply_markup = { inline_keyboard: keyboard };
+  }
+
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/editMessageText`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params)
+  });
+
+  if (!res.ok) {
+    console.error('editMessageText failed:', await res.text());
+  }
 }
 
-async function downloadFile(filePath) {
-  const response = await fetch(`https://api.telegram.org/file/bot${BOT_TOKEN}/${filePath}`);
-  return await response.arrayBuffer();
+async function answerCallbackQuery(callbackQueryId, text) {
+  await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/answerCallbackQuery`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ callback_query_id: callbackQueryId, text })
+  });
 }
 
-// ==================== Utility Functions ====================
 
-function formatSize(bytes) {
-  if (bytes === 0) return '0 B';
-  const k = 1024;
-  const sizes = ['B', 'KB', 'MB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+// ==================== Utilities ====================
+
+// Escape Markdown special chars to avoid Telegram parse errors on dynamic text
+function escapeMarkdown(str) {
+  return String(str).replace(/([_*\[\]()~`>#+\-=|{}.!])/g, '\\$1');
 }

@@ -1,4 +1,4 @@
-name = "telegram-to-bale-file-transfer-bot"
+name = "english-quiz"
 main = "index.js"
 compatibility_date = "2024-01-01"
 
