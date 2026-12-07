@@ -157,7 +157,7 @@ async function startNewQuiz(chatId, replyId) {
   });
 
   const text =
-    `🧩 *New Quiz*\n\n` +
+    `🧩 New Quiz\n\n` +
     `${(quiz.question)}\n\n` +
     `Pick the correct word:`;
 
@@ -262,22 +262,28 @@ function buildKeyboard(options, quizId) {
 
 // ==================== OpenRouter Quiz Generator ====================
 
-async function generateQuiz(word) {
-  const prompt = `Create a single multiple-choice vocabulary question for the word "${word}".
+function shuffleArray(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-Return ONLY valid JSON in this exact format (no markdown, no explanation, no code fences):
+async function generateQuiz(word) {
+  const prompt = `Create one multiple-choice vocabulary question for "${word}".
+
+Return ONLY valid JSON with no markdown or code fences:
 {
-  "question": "A natural English sentence with ____ where the word goes.",
-  "options": ["option1", "option2", "option3", "option4"],
-  "correctIndex": 0
+  "question": "Natural English sentence with ____ where the word goes.",
+  "options": ["${word}", "distractor1", "distractor2", "distractor3"]
 }
 
 Rules:
-- The question must be a natural English sentence with the target word replaced by "____".
-- Exactly 4 options, one is the correct word "${word}".
-- The other 3 options must be plausible but incorrect English words.
-- The correct answer must NOT always be index 0 (shuffle the options).
-- correctIndex is the 0-based index of the correct option in the options array.`;
+- Replace the target word in the sentence with "____".
+- Put the exact target word "${word}" first in "options".
+- Provide 3 plausible but incorrect English words as distractors.`;
 
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -289,6 +295,7 @@ Rules:
     },
     body: JSON.stringify({
       model: OPENROUTER_MODEL,
+      response_format: { type: 'json_object' },
       messages: [{ role: 'user', content: prompt }],
       temperature: 0.8
     })
@@ -302,9 +309,35 @@ Rules:
   const raw = data.choices?.[0]?.message?.content?.trim() || '';
   if (!raw) throw new Error('Empty response from OpenRouter');
 
-  // Strip possible code fences
   const cleaned = raw.replace(/```json|```/g, '').trim();
-  return JSON.parse(cleaned);
+  const parsed = JSON.parse(cleaned);
+
+  if (!Array.isArray(parsed.options) || parsed.options.length !== 4 || typeof parsed.question !== 'string') {
+    throw new Error('Malformed quiz payload from model');
+  }
+
+  // Ensure the exact target word is present even if the model altered casing or order
+  const correctWord = parsed.options.find(
+    (opt) => typeof opt === 'string' && opt.toLowerCase() === word.toLowerCase()
+  ) ?? word;
+
+  const distracts = parsed.options
+    .filter((opt) => typeof opt === 'string' && opt.toLowerCase() !== correctWord.toLowerCase())
+    .slice(0, 3);
+
+  while (distracts.length < 3) {
+    distracts.push(`option${distracts.length + 1}`);
+  }
+
+  const combined = [correctWord, ...distracts];
+  const shuffledOptions = shuffleArray(combined);
+  const correctIndex = shuffledOptions.indexOf(correctWord);
+
+  return {
+    question: parsed.question,
+    options: shuffledOptions,
+    correctIndex
+  };
 }
 
 
